@@ -120,3 +120,6 @@ app.listen(PORT, () => {
     console.log(`🚀 AUTH SERVER READY: http://localhost:${PORT}`);
     console.log(`💡 Current Engine: ${useLocalDB ? 'Local JSON' : 'Supabase Production'}`);
 });
+
+// Export the app for Vercel
+module.exports = app;
