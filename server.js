@@ -2,31 +2,21 @@ require('dotenv').config();
 const express = require("express");
 const { createClient } = require('@supabase/supabase-js');
 const cors = require("cors");
-const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const DB_FILE = path.join(__dirname, 'users.json');
-
-// Initialize local storage fallback
-if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify([]));
-}
 
 // Supabase Configuration
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
 
 let supabase = null;
-let useLocalDB = false;
-
 if (supabaseUrl && supabaseKey && !supabaseUrl.includes('your-project')) {
     supabase = createClient(supabaseUrl, supabaseKey);
     console.log("✅ Supabase Engine Initialized!");
 } else {
-    console.warn("⚠️ Supabase credentials missing/default. Falling back to local JSON mode.");
-    useLocalDB = true;
+    console.warn("⚠️ Supabase credentials missing/default. Server will return errors for auth routes.");
 }
 
 // Middleware
@@ -45,38 +35,22 @@ app.get("/", (req, res) => {
 app.get("/api/status", (req, res) => {
     res.send({
         status: "Running",
-        engine: useLocalDB ? "Local JSON (Development)" : "Supabase (Production)"
+        environment: process.env.VERCEL ? "Serverless (Vercel)" : "Node.js (Local)"
     });
 });
 
 // SIGNUP ROUTE
 app.post("/signup", async (req, res) => {
     const { email, password } = req.body;
-
-    if (useLocalDB) {
-        // Fallback Logic
-        const users = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-        if (users.find(u => u.email === email)) return res.status(400).json({ message: "User exists locally" });
-        users.push({ email, password }); // In a real fallback we'd hash this, but this is for instant testing
-        fs.writeFileSync(DB_FILE, JSON.stringify(users, null, 2));
-        return res.status(201).json({ message: "User registered locally! (Connect Supabase for production)" });
-    }
+    if (!supabase) return res.status(500).json({ message: "Database not configured" });
 
     try {
-        const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
-        });
-
+        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) {
             console.error("Supabase Signup Error:", error.message);
             return res.status(error.status || 400).json({ message: error.message });
         }
-        
-        res.status(201).json({ 
-            message: "Sign up successful! Please check your email for verification.",
-            user: data.user 
-        });
+        res.status(201).json({ message: "Sign up successful! Please check your email for verification.", user: data.user });
     } catch (err) {
         console.error("Signup error:", err);
         res.status(500).json({ message: "Internal server error" });
@@ -86,40 +60,27 @@ app.post("/signup", async (req, res) => {
 // LOGIN ROUTE
 app.post("/login", async (req, res) => {
     const { email, password } = req.body;
-
-    if (useLocalDB) {
-        // Fallback Logic
-        const users = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-        const user = users.find(u => u.email === email && u.password === password);
-        if (!user) return res.status(400).json({ message: "Invalid local credentials" });
-        return res.status(200).json({ token: "local-dev-token", message: "Logged in locally!" });
-    }
+    if (!supabase) return res.status(500).json({ message: "Database not configured" });
 
     try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
-
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
             console.error("Supabase Login Error:", error.message);
             return res.status(error.status || 401).json({ message: error.message });
         }
-
-        res.status(200).json({ 
-            token: data.session.access_token, 
-            message: "Login successful!" 
-        });
+        res.status(200).json({ token: data.session.access_token, message: "Login successful!" });
     } catch (err) {
         console.error("Login error:", err);
         res.status(500).json({ message: "Internal server error" });
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 AUTH SERVER READY: http://localhost:${PORT}`);
-    console.log(`💡 Current Engine: ${useLocalDB ? 'Local JSON' : 'Supabase Production'}`);
-});
+// Only listen on a port if NOT running on Vercel
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`🚀 AUTH SERVER READY: http://localhost:${PORT}`);
+    });
+}
 
-// Export the app for Vercel
+// Export the app (REQUIRED for Vercel)
 module.exports = app;
