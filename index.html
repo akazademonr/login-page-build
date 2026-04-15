@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth | Minimalist</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <main class="container">
+        <div class="auth-card">
+            <div class="auth-toggle">
+                <button id="toggleLogin" class="active">LOGIN</button>
+                <button id="toggleSignup">SIGN UP</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="header">
+                    <h1>SIGN IN</h1>
+                    <p>Enter your credentials to access your account.</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginEmail">EMAIL ADDRESS</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="loginPassword">PASSWORD</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" required>
+                        <i data-lucide="eye" class="eye-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox"> <span>REMEMBER ME</span>
+                    </label>
+                    <a href="#" class="link">FORGOT PASSWORD?</a>
+                </div>
+
+                <button type="submit" class="btn-main">LOGIN</button>
+
+                <div class="divider">OR</div>
+
+                <div class="social-grid">
+                    <button type="button" class="btn-outline"><i data-lucide="github"></i> GITHUB</button>
+                    <button type="button" class="btn-outline"><i data-lucide="chrome"></i> GOOGLE</button>
+                </div>
+            </form>
+
+            <form id="signupForm" class="auth-form hidden">
+                <div class="header">
+                    <h1>CREATE ACCOUNT</h1>
+                    <p>Start building your profile with us.</p>
+                </div>
+
+                <div class="input-group">
+                    <label for="signupEmail">EMAIL ADDRESS</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="signupPassword">PASSWORD</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="confirmPassword">CONFIRM PASSWORD</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+
+                <button type="submit" class="btn-main">CREATE ACCOUNT</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

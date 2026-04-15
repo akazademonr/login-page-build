@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Protected Area</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .dashboard-container {
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            padding: 40px;
+            border: 2px solid #000;
+            background: #fff;
+            box-shadow: 12px 12px 0px #000;
+        }
+        .user-icon {
+            margin-bottom: 20px;
+            width: 48px;
+            height: 48px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <i data-lucide="shield-check" class="user-icon"></i>
+        <div class="header">
+            <h1>WELCOME BACK</h1>
+            <p>You have successfully authenticated to the protected area.</p>
+        </div>
+        
+        <div id="userInfo" style="margin: 20px 0; font-weight: 700; font-size: 0.9rem;">
+            ACCESS TOKEN VALIDATED ✅
+        </div>
+
+        <button id="logoutBtn" class="btn-main">LOGOUT</button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Check if token exists
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
