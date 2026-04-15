@@ -2,45 +2,26 @@ require('dotenv').config();
 const express = require("express");
 const { createClient } = require('@supabase/supabase-js');
 const cors = require("cors");
-const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 // Supabase Configuration
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
 
 let supabase = null;
-if (supabaseUrl && supabaseKey && !supabaseUrl.includes('your-project')) {
+if (supabaseUrl && supabaseKey) {
     supabase = createClient(supabaseUrl, supabaseKey);
-    console.log("✅ Supabase Engine Initialized!");
-} else {
-    console.warn("⚠️ Supabase credentials missing/default. Server will return errors for auth routes.");
 }
 
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname)); // Serve frontend files
 
-// --- ROUTES ---
-
-// Serve the frontend on the root
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-// API Status Route
-app.get("/api/status", (req, res) => {
-    res.send({
-        status: "Running",
-        environment: process.env.VERCEL ? "Serverless (Vercel)" : "Node.js (Local)"
-    });
-});
+// --- API ROUTES ---
 
 // SIGNUP ROUTE
-app.post("/signup", async (req, res) => {
+app.post("/api/signup", async (req, res) => {
     const { email, password } = req.body;
     if (!supabase) return res.status(500).json({ message: "Database not configured" });
 
@@ -58,7 +39,7 @@ app.post("/signup", async (req, res) => {
 });
 
 // LOGIN ROUTE
-app.post("/login", async (req, res) => {
+app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
     if (!supabase) return res.status(500).json({ message: "Database not configured" });
 
@@ -75,12 +56,5 @@ app.post("/login", async (req, res) => {
     }
 });
 
-// Only listen on a port if NOT running on Vercel
-if (!process.env.VERCEL) {
-    app.listen(PORT, () => {
-        console.log(`🚀 AUTH SERVER READY: http://localhost:${PORT}`);
-    });
-}
-
-// Export the app (REQUIRED for Vercel)
+// Export the app (REQUIRED for Vercel serverless)
 module.exports = app;

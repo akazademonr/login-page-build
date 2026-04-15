@@ -12,7 +12,8 @@ const signupForm = document.getElementById('signupForm');
 const toggleLoginBtn = document.getElementById('toggleLogin');
 const toggleSignupBtn = document.getElementById('toggleSignup');
 
-const API_URL = "http://localhost:5000";
+// Dynamic API URL: Automatically works on localhost and Vercel
+const API_URL = "/api";
 
 // 3. Form Switching
 const showLoginForm = () => {
@@ -52,11 +53,11 @@ const checkPasswordsMatch = () => {
         if (signupPass.value !== confirmPass.value) {
             confirmPass.style.borderStyle = 'dashed';
             confirmPass.style.borderWidth = '3px';
-            confirmPass.style.borderColor = '#ff4d4d'; // Red alert
+            confirmPass.style.borderColor = '#ff4d4d';
         } else {
             confirmPass.style.borderStyle = 'solid';
             confirmPass.style.borderWidth = '2px';
-            confirmPass.style.borderColor = '#000'; // Success/Normal
+            confirmPass.style.borderColor = '#000';
         }
     }
 };
@@ -74,7 +75,6 @@ const handleAuth = async (e, type) => {
     const email = e.target.querySelector('input[type="email"]').value;
     const password = e.target.querySelector('input[type="password"]').value;
 
-    // Extra validation for signup
     if (type === 'signup') {
         const confirmPassword = document.getElementById('confirmPassword').value;
         if (password !== confirmPassword) {
@@ -111,7 +111,7 @@ const handleAuth = async (e, type) => {
         }
     } catch (error) {
         console.error("Auth error:", error);
-        alert("Server connection failed.");
+        alert("Server connection failed. Make sure your environment variables are configured in Vercel.");
     } finally {
         if (submitBtn.textContent !== "SUCCESS!") {
             submitBtn.textContent = originalText;
